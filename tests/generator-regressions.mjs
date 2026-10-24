@@ -129,3 +129,28 @@ test('dynamic string operands select complete plain and Unicode literals', () =>
         }), expected);
     }
 });
+
+test('CREATE TABLE inline indexes retain all options and three index forms', () => {
+    const f = fixture('create/table.snf');
+    assert.equal(f.definitions.get('table_index_option').length, 11);
+    const options = f.definitions.get('table_index_option');
+    assert.equal(f.render(options.find(node => node.content.trim().startsWith('FILLFACTOR')), { values: { fillfactor_value: '80' } }), 'FILLFACTOR = 80');
+    assert.equal(f.render(options.find(node => node.content.trim().startsWith('COMPRESSION_DELAY')), {
+        values: { delay_value: '5' }, include: node => node.content.trim() === 'MINUTES',
+        choose: choices => choices.findIndex(node => node.content.includes('delay_value')),
+    }), 'COMPRESSION_DELAY = 5 MINUTES');
+    const index = f.block('# WHERE table_index_definition');
+    for (const [kind, expected] of [
+        ['rowstore', 'INDEX ix ( id )'],
+        ['clustered', 'INDEX ix CLUSTERED COLUMNSTORE ORDER ( id )'],
+        ['nonclustered', 'INDEX ix COLUMNSTORE ( id )'],
+    ]) {
+        assert.equal(f.render(index, {
+            values: { index_name: 'ix', colname: 'id' },
+            include: node => kind === 'clustered' && node.content.trim().startsWith('ORDER '),
+            choose: choices => choices.findIndex(node => kind === 'rowstore' ? !node.content.includes('COLUMNSTORE')
+                : kind === 'clustered' ? /\bCLUSTERED COLUMNSTORE\b/.test(node.content)
+                    : node.content.includes('COLUMNSTORE') && !/\bCLUSTERED COLUMNSTORE\b/.test(node.content)),
+        }), expected);
+    }
+});

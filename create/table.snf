@@ -70,11 +70,28 @@ colname [ { ASC | DESC } ]
 colname XML COLUMN_SET FOR ALL_SPARSE_COLUMNS
 
 # WHERE table_index_definition
-INDEX index_name [ UNIQUE ] [ { CLUSTERED | NONCLUSTERED } ] ( index_column_definition [, ...] )
+{
+    INDEX index_name [ UNIQUE ] [ { CLUSTERED | NONCLUSTERED } ] ( index_column_definition [, ...] ) |
+    INDEX index_name CLUSTERED COLUMNSTORE [ ORDER ( colname [, ...] ) ] |
+    INDEX index_name [ NONCLUSTERED ] COLUMNSTORE ( colname [, ...] )
+}
     [ INCLUDE ( colname [, ...] ) ]
     [ WHERE filter_expression ]
     [ WITH ( table_index_option [, ...] ) ]
     [ ON storage_clause ]
+
+# ONEOFIS table_index_option
+PAD_INDEX = { ON | OFF }
+FILLFACTOR = fillfactor_value
+IGNORE_DUP_KEY = { ON | OFF }
+STATISTICS_NORECOMPUTE = { ON | OFF }
+STATISTICS_INCREMENTAL = { ON | OFF }
+ALLOW_ROW_LOCKS = { ON | OFF }
+ALLOW_PAGE_LOCKS = { ON | OFF }
+OPTIMIZE_FOR_SEQUENTIAL_KEY = { ON | OFF }
+COMPRESSION_DELAY = { 0 | delay_value [ MINUTES ] }
+DATA_COMPRESSION = { NONE | ROW | PAGE | COLUMNSTORE | COLUMNSTORE_ARCHIVE } [ ON PARTITIONS ( partition_range [, ...] ) ]
+XML_COMPRESSION = { ON | OFF } [ ON PARTITIONS ( partition_range [, ...] ) ]
 
 # WHERE storage_clause
 { partition_scheme ( colname ) | filegroup | "DEFAULT" }
