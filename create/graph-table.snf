@@ -5,13 +5,14 @@ CREATE TABLE name ( graph_column_definition [, ...] )
     AS NODE [ ON storage_clause ]
 
 # CASE EDGE
-CREATE TABLE name ( graph_table_element [, ...] )
+CREATE TABLE name [ ( graph_table_element [, ...] ) ]
     AS EDGE [ ON storage_clause ]
 
 # WHERE graph_column_definition
 colname data_type
     [ COLLATE collation ]
     [ { NULL | NOT NULL } ]
+    [ { PRIMARY KEY | UNIQUE } [ { CLUSTERED | NONCLUSTERED } ] ]
 
 # PARTOFIS graph_table_element
 graph_column_definition

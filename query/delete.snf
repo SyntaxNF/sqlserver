@@ -3,6 +3,7 @@
 # CASE DELETE
 [ WITH cte_definition [, ...] ]
 DELETE [ TOP ( row_count_expression ) [ PERCENT ] ] [ FROM ] delete_target
+    [ WITH ( target_table_hint [, ...] ) ]
     [ output_clause ]
     [ FROM from_expression [, ...] ]
     [ WHERE { boolean_expression | CURRENT OF { [ GLOBAL ] cursor_name | cursor_variable } } ]

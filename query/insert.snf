@@ -3,6 +3,7 @@
 # CASE INSERT
 [ WITH cte_definition [, ...] ]
 INSERT [ TOP ( row_count_expression ) [ PERCENT ] ] [ INTO ] table
+    [ WITH ( target_table_hint [, ...] ) ]
     insert_source
 
 # PARTOFIS insert_source

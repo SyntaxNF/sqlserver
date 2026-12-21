@@ -10,6 +10,71 @@ CREATE TABLE name (
     [ FILESTREAM_ON { partition_scheme | filegroup | "DEFAULT" } ]
     [ WITH ( table_option [, ...] ) ]
 
+# CASE FILETABLE
+CREATE TABLE name AS FILETABLE
+    [ WITH ( filetable_option [, ...] ) ]
+
+# CASE MEMORY_OPTIMIZED
+CREATE TABLE name (
+    memory_table_element_definition [, ...]
+    [ , PERIOD FOR SYSTEM_TIME ( row_start_column, row_end_column ) ]
+)
+    WITH (
+        [ SYSTEM_VERSIONING = ON [ ( HISTORY_TABLE = history_table [ , DATA_CONSISTENCY_CHECK = { ON | OFF } ] ) ] , ]
+        MEMORY_OPTIMIZED = ON
+        [ , DURABILITY = { SCHEMA_ONLY | SCHEMA_AND_DATA } ]
+    )
+
+# ONEOFIS filetable_option
+FILETABLE_DIRECTORY = 'directory_name'
+FILETABLE_COLLATE_FILENAME = { collation | DATABASE_DEFAULT }
+FILETABLE_PRIMARY_KEY_CONSTRAINT_NAME = constraint
+FILETABLE_STREAMID_UNIQUE_CONSTRAINT_NAME = constraint
+FILETABLE_FULLPATH_UNIQUE_CONSTRAINT_NAME = constraint
+
+# WHERE memory_table_element_definition
+{ memory_column_definition | memory_table_constraint_definition | memory_table_index_definition }
+
+# WHERE memory_column_definition
+colname data_type
+    [ COLLATE collation ]
+    [ GENERATED ALWAYS AS ROW { START | END } [ HIDDEN ] ]
+    [ { NULL | NOT NULL } ]
+    [ { [ CONSTRAINT default_constraint ] DEFAULT default_expression | IDENTITY [ ( 1, 1 ) ] } ]
+    [ memory_column_constraint_definition ]
+    [ INDEX index_name [ NONCLUSTERED ] [ HASH WITH ( BUCKET_COUNT = bucket_count ) ] ]
+
+# PARTOFIS memory_column_constraint_definition
+[ CONSTRAINT constraint ] { PRIMARY KEY | UNIQUE }
+    NONCLUSTERED [ HASH WITH ( BUCKET_COUNT = bucket_count ) ]
+
+[ CONSTRAINT constraint ] [ FOREIGN KEY ]
+    REFERENCES referenced_table [ ( referenced_colname ) ]
+
+[ CONSTRAINT constraint ] CHECK ( boolean_expression )
+
+# PARTOFIS memory_table_constraint_definition
+[ CONSTRAINT constraint ] { PRIMARY KEY | UNIQUE } NONCLUSTERED ( index_column_definition [, ...] )
+
+[ CONSTRAINT constraint ] { PRIMARY KEY | UNIQUE } NONCLUSTERED HASH ( colname [, ...] )
+    WITH ( BUCKET_COUNT = bucket_count )
+
+[ CONSTRAINT constraint ] FOREIGN KEY ( colname [, ...] )
+    REFERENCES referenced_table [ ( referenced_colname [, ...] ) ]
+
+[ CONSTRAINT constraint ] CHECK ( boolean_expression )
+
+# PARTOFIS memory_table_index_definition
+INDEX index_name [ NONCLUSTERED ] ( index_column_definition [, ...] )
+    [ ON { filegroup | DEFAULT } ]
+
+INDEX index_name [ NONCLUSTERED ] HASH ( colname [, ...] )
+    WITH ( BUCKET_COUNT = bucket_count )
+
+INDEX index_name CLUSTERED COLUMNSTORE
+    [ WITH ( COMPRESSION_DELAY = { 0 | delay_value [ MINUTES ] } ) ]
+    [ ON { filegroup | DEFAULT } ]
+
 # WHERE table_element_definition
 {
     column_definition |
@@ -39,6 +104,8 @@ colname AS computed_expression [ PERSISTED [ NOT NULL ] ]
 
 # PARTOFIS column_constraint_definition
 [ CONSTRAINT constraint ] { PRIMARY KEY | UNIQUE } [ { CLUSTERED | NONCLUSTERED } ]
+    [ { WITH FILLFACTOR = fillfactor_value | WITH ( table_index_option [, ...] ) } ]
+    [ ON storage_clause ]
 
 [ CONSTRAINT constraint ] [ FOREIGN KEY ]
     REFERENCES referenced_table [ ( referenced_colname ) ]
@@ -51,6 +118,8 @@ colname AS computed_expression [ PERSISTED [ NOT NULL ] ]
 # PARTOFIS table_constraint_definition
 [ CONSTRAINT constraint ] { PRIMARY KEY | UNIQUE } [ { CLUSTERED | NONCLUSTERED } ]
     ( index_column_definition [, ...] )
+    [ { WITH FILLFACTOR = fillfactor_value | WITH ( table_index_option [, ...] ) } ]
+    [ ON storage_clause ]
 
 [ CONSTRAINT constraint ] FOREIGN KEY ( colname [, ...] )
     REFERENCES referenced_table [ ( referenced_colname [, ...] ) ]
@@ -79,6 +148,7 @@ colname XML COLUMN_SET FOR ALL_SPARSE_COLUMNS
     [ WHERE filter_expression ]
     [ WITH ( table_index_option [, ...] ) ]
     [ ON storage_clause ]
+    [ FILESTREAM_ON { partition_scheme | filegroup | "NULL" } ]
 
 # ONEOFIS table_index_option
 PAD_INDEX = { ON | OFF }

@@ -7,6 +7,7 @@ ALTER TABLE name ADD column_definition [, ...]
 ALTER TABLE name ALTER COLUMN colname data_type
     [ COLLATE collation ]
     [ { NULL | NOT NULL } ]
+    [ SPARSE ]
     [ WITH ( ONLINE = { ON | OFF } ) ]
 
 # CASE DROP_COLUMN
@@ -72,6 +73,39 @@ ALTER TABLE name DROP PERIOD FOR SYSTEM_TIME
 ALTER TABLE name REBUILD [ PARTITION = { ALL | partition_number } ]
     [ WITH ( table_rebuild_option [, ...] ) ]
 
+# CASE ADD_EDGE_CONSTRAINT
+ALTER TABLE name ADD [ CONSTRAINT constraint ] CONNECTION ( connection_definition [, ...] )
+    [ ON DELETE { NO ACTION | CASCADE } ]
+
+# CASE SET_FILESTREAM
+ALTER TABLE name SET ( FILESTREAM_ON = { partition_scheme | filegroup | "DEFAULT" | "NULL" } )
+
+# CASE FILETABLE_NAMESPACE
+ALTER TABLE name { ENABLE | DISABLE } FILETABLE_NAMESPACE
+
+# CASE SET_FILETABLE_DIRECTORY
+ALTER TABLE name SET ( FILETABLE_DIRECTORY = 'directory_name' )
+
+# CASE ADD_MEMORY_INDEX
+ALTER TABLE name ADD memory_index_definition
+
+# CASE DROP_MEMORY_INDEX
+ALTER TABLE name DROP INDEX [ IF EXISTS ] index_name [, ...]
+
+# CASE REBUILD_MEMORY_HASH_INDEX
+ALTER TABLE name ALTER INDEX index_name REBUILD WITH ( BUCKET_COUNT = bucket_count )
+
+# PARTOFIS memory_index_definition
+INDEX index_name [ NONCLUSTERED ] ( index_column_definition [, ...] )
+    [ ON { filegroup | DEFAULT } ]
+
+INDEX index_name [ NONCLUSTERED ] HASH ( colname [, ...] )
+    WITH ( BUCKET_COUNT = bucket_count )
+
+INDEX index_name CLUSTERED COLUMNSTORE
+    [ WITH ( COMPRESSION_DELAY = { 0 | delay_value [ MINUTES ] } ) ]
+    [ ON { filegroup | DEFAULT } ]
+
 # WHERE column_definition
 colname data_type
     [ COLLATE collation ]
@@ -98,6 +132,9 @@ colname [ { ASC | DESC } ]
 
 # WHERE on_delete_action, on_update_action
 { NO ACTION | CASCADE | SET NULL | SET DEFAULT }
+
+# WHERE connection_definition
+source_node_table TO target_node_table
 
 # WHERE low_priority_wait_clause
 WAIT_AT_LOW_PRIORITY ( MAX_DURATION = duration_value [ MINUTES ], ABORT_AFTER_WAIT = { NONE | SELF | BLOCKERS } )

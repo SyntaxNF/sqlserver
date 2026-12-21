@@ -14,7 +14,7 @@ query_operand set_operation_clause [...]
 SELECT [ { ALL | DISTINCT } ]
     [ TOP ( row_count_expression ) [ PERCENT ] [ WITH TIES ] ]
     select_item [, ...]
-    [ INTO new_table ]
+    [ INTO new_table [ ON filegroup ] ]
     [ from_clause ]
     [ WHERE boolean_expression ]
     [ GROUP BY group_by_expression [, ...] ]
@@ -35,7 +35,7 @@ ORDER BY order_by_expression [, ...]
 cte [ ( colname [, ...] ) ] AS ( query_statement )
 
 # WHERE select_item
-{ * | table_alias . * | value_expression [ [ AS ] col_alias ] }
+{ * | table_alias . * | value_expression [ [ AS ] col_alias ] | col_alias = value_expression }
 
 # WHERE from_clause
 FROM from_expression [, ...]
@@ -56,6 +56,10 @@ from_expression { LEFT | RIGHT | FULL } [ OUTER ] JOIN from_expression ON boolea
 from_expression CROSS JOIN from_expression
 
 from_expression { CROSS | OUTER } APPLY from_expression
+
+from_expression PIVOT ( aggregate_function ( value_column ) FOR pivot_column IN ( colname [, ...] ) ) [ AS ] table_alias
+
+from_expression UNPIVOT ( value_column FOR pivot_column IN ( colname [, ...] ) ) [ AS ] table_alias
 
 # PARTOFIS group_by_expression
 value_expression

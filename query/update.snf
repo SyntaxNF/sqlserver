@@ -3,6 +3,7 @@
 # CASE UPDATE
 [ WITH cte_definition [, ...] ]
 UPDATE [ TOP ( row_count_expression ) [ PERCENT ] ] update_target
+    [ WITH ( target_table_hint [, ...] ) ]
     SET assignment [, ...]
     [ output_clause ]
     [ FROM from_expression [, ...] ]
@@ -10,7 +11,19 @@ UPDATE [ TOP ( row_count_expression ) [ PERCENT ] ] update_target
     [ OPTION ( query_hint [, ...] ) ]
 
 # WHERE assignment
-colname { = { DEFAULT | value_expression } | { += | -= | *= | /= | %= | &= | ^= | \|= } value_expression }
+{
+    colname = { DEFAULT | value_expression } |
+    colname compound_operator value_expression |
+    colname . WRITE ( value_expression, offset_expression, length_expression ) |
+    variable = value_expression |
+    variable compound_operator value_expression |
+    variable = colname { = | compound_operator } value_expression |
+    colname . member_name = value_expression |
+    colname . method_name ( value_expression [, ...] )
+}
+
+# WHERE compound_operator
+{ += | -= | *= | /= | %= | &= | ^= | \|= }
 
 # WHERE output_clause
 {
